@@ -21,7 +21,7 @@ const client = new Client({
     ]
 });
 
-const TOKEN = process.env.DISCORD_TOKEN;
+const TOKEN = "MTU3MDQ5ODM3OTY0Mzg4MzU0MA.GcXoax.6aVEM3TfKemuS18gTvgPwFQUoaifesSn0cmRE8"
 const CHANNEL_ID = "1570473262553501779";
 const ROLE_ID = "1570494718100504606";
 
