@@ -22,14 +22,14 @@ const client = new Client({
 });
 
 const TOKEN = process.env.DISCORD_TOKEN;
-const CHANNEL_ID = "1570473262553501779";
+const CHANNEL_ID = "1582486275573948569";
 const ROLE_ID = "1570494718100504606";
 
 // Stockage temporaire pour savoir si l'admin a validé l'utilisateur
 const sessionsValidees = new Map();
 
 client.once('clientReady', () => {
-    console.log(`Bot connecté en tant que ${client.user.tag} !`);
+    console.log(`Bot connecté en tant que ${client.user.tag} !!!`);
 });
 
 // Route de test rapide pour vérifier que l'API répond bien
