@@ -160,7 +160,6 @@ client.on('interactionCreate', async (interaction) => {
     }
 });
 
-// Gestion propre des erreurs globales pour éviter qu'un rejet non géré fasse planter le process
 process.on('unhandledRejection', (err) => {
     console.error("Unhandled Rejection :", err);
 });
@@ -174,10 +173,13 @@ app.listen(PORT, '0.0.0.0', () => {
     console.log(`Serveur API démarré sur le port ${PORT}`);
 });
 
-if (!TOKEN || typeof TOKEN !== 'string' || !TOKEN.trim()) {
+const cleanToken = typeof TOKEN === 'string' ? TOKEN.trim() : '';
+console.log("Longueur DISCORD_TOKEN :", cleanToken.length);
+
+if (!cleanToken) {
     console.error("ERREUR : La variable d'environnement DISCORD_TOKEN est manquante ou vide.");
 } else {
-    client.login(TOKEN.trim()).catch((err) => {
+    client.login(cleanToken).catch((err) => {
         console.error("Échec de connexion du bot Discord :", err);
     });
 }
