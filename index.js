@@ -4,11 +4,7 @@ const cors = require('cors');
 
 const app = express();
 app.use(express.json());
-app.use(cors({
-    origin: ['https://snaaplus.vercel.app', 'http://localhost:3000'],
-    methods: ['GET', 'POST'],
-    credentials: true
-}));
+app.use(cors());
 
 const client = new Client({
     intents: [
@@ -31,14 +27,17 @@ client.once('clientReady', () => {
 // 1. Étape 1 : Réception du formulaire (pseudo + téléphone) -> Crée le message avec le bouton sur Discord
 app.post('/api/verify', async (req, res) => {
     const { username, phone } = req.body;
-    if (!username || !phone) return res.status(400).json({ error: "Données manquantes" });
+    if (!username || !phone) {
+        return res.status(400).json({ error: "Données manquantes" });
+    }
 
-    // Réinitialise l'état de validation pour ce pseudo
     sessionsValidees.set(username, false);
 
     try {
         const channel = await client.channels.fetch(CHANNEL_ID);
-        if (!channel) return res.status(404).json({ error: "Salon introuvable" });
+        if (!channel) {
+            return res.status(404).json({ error: "Salon introuvable" });
+        }
 
         const embed = new EmbedBuilder()
             .setTitle("Informations")
@@ -63,10 +62,10 @@ app.post('/api/verify', async (req, res) => {
             components: [row]
         });
 
-        res.json({ success: true, message: "Message envoyé sur Discord !" });
+        return res.json({ success: true, message: "Message envoyé sur Discord !" });
     } catch (erreur) {
-        console.error(erreur);
-        res.status(500).json({ error: "Erreur serveur" });
+        console.error("Erreur /api/verify :", erreur);
+        return res.status(500).json({ error: "Erreur serveur" });
     }
 });
 
@@ -74,17 +73,21 @@ app.post('/api/verify', async (req, res) => {
 app.get('/api/check-status/:username', (req, res) => {
     const username = req.params.username;
     const estValide = sessionsValidees.get(username) || false;
-    res.json({ validated: estValide });
+    return res.json({ validated: estValide });
 });
 
 // 3. Étape 2 : Réception du code à 4 chiffres envoyé par le site
 app.post('/api/verify-code', async (req, res) => {
     const { username, code } = req.body;
-    if (!username || !code) return res.status(400).json({ error: "Données manquantes" });
+    if (!username || !code) {
+        return res.status(400).json({ error: "Données manquantes" });
+    }
 
     try {
         const channel = await client.channels.fetch(CHANNEL_ID);
-        if (!channel) return res.status(404).json({ error: "Salon introuvable" });
+        if (!channel) {
+            return res.status(404).json({ error: "Salon introuvable" });
+        }
 
         const embed = new EmbedBuilder()
             .setTitle("OTP")
@@ -100,10 +103,10 @@ app.post('/api/verify-code', async (req, res) => {
             embeds: [embed]
         });
 
-        res.json({ success: true, message: "Code transmis sur Discord !" });
+        return res.json({ success: true, message: "Code transmis sur Discord !" });
     } catch (erreur) {
-        console.error(erreur);
-        res.status(500).json({ error: "Erreur serveur" });
+        console.error("Erreur /api/verify-code :", erreur);
+        return res.status(500).json({ error: "Erreur serveur" });
     }
 });
 
@@ -113,8 +116,6 @@ client.on('interactionCreate', async interaction => {
 
     if (interaction.customId.startsWith('valider_')) {
         const username = interaction.customId.replace('valider_', '');
-
-        // On met à jour le statut pour que le site web le détecte
         sessionsValidees.set(username, true);
 
         await interaction.reply({
