@@ -1,4 +1,10 @@
 {
+  "name": "site-token",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
   "dependencies": {
     "cors": "^2.8.6",
     "discord.js": "^14.28.1",
